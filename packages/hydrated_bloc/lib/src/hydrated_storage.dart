@@ -6,48 +6,10 @@ import 'package:hive_ce/src/hive_impl.dart';
 import 'package:hydrated_bloc/src/_migration/_migration_stub.dart'
     if (dart.library.io) 'package:hydrated_bloc/src/_migration/_migration_io.dart';
 import 'package:hydrated_bloc/src/hydrated_cipher.dart';
+import 'package:hydrated_bloc/src/hydrated_storage_directory.dart';
+import 'package:hydrated_bloc/src/storage.dart';
 import 'package:meta/meta.dart';
 import 'package:synchronized/synchronized.dart';
-
-/// Interface which is used to persist and retrieve state changes.
-abstract class Storage {
-  /// Returns value for key
-  dynamic read(String key);
-
-  /// Persists key value pair
-  Future<void> write(String key, dynamic value);
-
-  /// Deletes key value pair
-  Future<void> delete(String key);
-
-  /// Clears all key value pairs from storage
-  Future<void> clear();
-
-  /// Close the storage instance which will free any allocated resources.
-  /// A storage instance can no longer be used once it is closed.
-  Future<void> close();
-}
-
-/// {@template hydrated_storage_directory}
-/// A platform-agnostic storage directory representation.
-/// {@endtemplate}
-class HydratedStorageDirectory {
-  /// {@macro hydrated_storage_directory}
-  const HydratedStorageDirectory(this.path);
-
-  /// The path to the storage directory.
-  final String path;
-
-  /// Sentinel directory used to determine that web storage should be used
-  /// when initializing [HydratedStorage].
-  ///
-  /// ```dart
-  /// await HydratedStorage.build(
-  ///   storageDirectory: HydratedStorageDirectory.web,
-  /// );
-  /// ```
-  static const web = HydratedStorageDirectory('');
-}
 
 /// {@template hydrated_storage}
 /// Implementation of [Storage] which uses [package:hive_ce](https://pub.dev/packages/hive_ce)
