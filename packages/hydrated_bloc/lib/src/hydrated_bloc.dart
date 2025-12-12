@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:hydrated_bloc/hydrated_bloc.dart';
+import 'package:hydrated_bloc/src/storage.dart';
 import 'package:meta/meta.dart';
 
 /// Describes the various caching behaviors when a hydration error occurs.
@@ -176,13 +177,15 @@ mixin HydratedMixin<State> on BlocBase<State> {
   ///  ...
   /// }
   /// ```
-  void hydrate({
+  Future<void> hydrate({
     Storage? storage,
     OnHydrationError onError = defaultOnHydrationError,
-  }) {
+  }) async {
     __storage = storage ??= HydratedBloc.storage;
     try {
-      final stateJson = __storage.read(storageToken) as Map<dynamic, dynamic>?;
+      final stateJson = await __storage.read(
+        storageToken,
+      ) as Map<dynamic, dynamic>?;
       _state = stateJson != null ? _fromJson(stateJson) : super.state;
       _errorBehavior = null;
     } catch (error, stackTrace) {
@@ -199,7 +202,7 @@ mixin HydratedMixin<State> on BlocBase<State> {
     try {
       final stateJson = _toJson(state);
       if (stateJson != null) {
-        __storage
+        await __storage
             .write(storageToken, stateJson)
             .then((_) {}, onError: this.onError);
       }

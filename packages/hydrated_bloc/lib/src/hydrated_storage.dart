@@ -91,7 +91,7 @@ class HydratedStorage implements Storage {
   final Box<dynamic> _box;
 
   @override
-  dynamic read(String key) => _box.isOpen ? _box.get(key) : null;
+  Future<dynamic> read(String key) async => _box.isOpen ? _box.get(key) : null;
 
   @override
   Future<void> write(String key, dynamic value) async {
