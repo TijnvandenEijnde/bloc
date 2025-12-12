@@ -1,16 +1,43 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'dart:isolate';
+import 'dart:ui' as ui;
 
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hive_ce/hive.dart' as hive;
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:path_provider/path_provider.dart';
 
+/// A wrapper around Flutter's [ui.IsolateNameServer] for [hive.IsolatedHive]
+class IsolateNameServer extends hive.IsolateNameServer {
+  /// Constructor
+  const IsolateNameServer();
+
+  @override
+  dynamic lookupPortByName(String name) =>
+      ui.IsolateNameServer.lookupPortByName(name);
+
+  @override
+  bool registerPortWithName(dynamic port, String name) =>
+      ui.IsolateNameServer.registerPortWithName(port as SendPort, name);
+
+  @override
+  bool removePortNameMapping(String name) =>
+      ui.IsolateNameServer.removePortNameMapping(name);
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  HydratedBloc.storage = await HydratedStorage.build(
-    storageDirectory: kIsWeb
-        ? HydratedStorageDirectory.web
-        : HydratedStorageDirectory((await getTemporaryDirectory()).path),
+  // HydratedBloc.storage = await HydratedStorage.build(
+  //     storageDirectory: kIsWeb
+  //         ? HydratedStorageDirectory.web
+  //         : HydratedStorageDirectory((await getTemporaryDirectory()).path),
+  // );
+
+  HydratedBloc.storage = await HydratedIsolatedStorage.build(
+    storageDirectory: HydratedStorageDirectory(
+      (await getTemporaryDirectory()).path,
+    ),
+    isolateNameServer: const IsolateNameServer(),
   );
   runApp(const App());
 }
