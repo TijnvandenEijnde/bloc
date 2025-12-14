@@ -36,7 +36,7 @@ void main() {
           storageDirectory: storageDirectory,
         );
         // ignore: avoid_dynamic_calls
-        expect(storage.read('CounterBloc')['value'] as int, 4);
+        expect((await storage.read('CounterBloc'))['value'] as int, 4);
       });
     });
 
@@ -112,15 +112,15 @@ void main() {
       });
 
       group('read', () {
-        test('returns null when box is not open', () {
+        test('returns null when box is not open', () async {
           when(() => box.isOpen).thenReturn(false);
-          expect(storage.read(key), isNull);
+          expect(await storage.read(key), isNull);
         });
 
-        test('returns correct value when box is open', () {
+        test('returns correct value when box is open', () async {
           when(() => box.isOpen).thenReturn(true);
           when<dynamic>(() => box.get(any<dynamic>())).thenReturn(value);
-          expect(storage.read(key), value);
+          expect(await storage.read(key), value);
           verify<dynamic>(() => box.get(key)).called(1);
         });
       });
@@ -195,7 +195,7 @@ void main() {
             storageDirectory: HydratedStorageDirectory(cwd),
           );
 
-          final written = storage.read(token);
+          final written = await storage.read(token);
           expect(written, isNotNull);
           expect(written, record);
         }).drain<dynamic>();

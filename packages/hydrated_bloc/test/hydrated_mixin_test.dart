@@ -24,28 +24,35 @@ void main() {
     });
 
     group('hydrate', () {
-      test('restores state from cache', () {
+      test('restores state from cache', () async {
         final cubit = MyCubit();
-        when(() => storage.read('MyCubit')).thenReturn({'value': 42});
-        cubit.hydrate(storage: storage);
+        when(() => storage.read('MyCubit')).thenAnswer(
+          (_) async => {'value': 42},
+        );
+        await cubit.hydrate(storage: storage);
         expect(cubit.state, 42);
       });
 
-      test('uses initial state on error by default', () {
-        when(() => storage.read('MyCubit')).thenReturn({'value': '42'});
-        final cubit = MyCubit()..hydrate(storage: storage);
+      test('uses initial state on error by default', () async {
+        final cubit = MyCubit();
+        when(() => storage.read('MyCubit')).thenAnswer(
+          (_) async => {'value': '42'},
+        );
+        await cubit.hydrate(storage: storage);
         expect(cubit.state, 0);
         verify(() => storage.write('MyCubit', {'value': 0})).called(1);
       });
 
       group('onError', () {
-        test('is called when an exception occurs during hydration', () {
+        test('is called when an exception occurs during hydration', () async {
           final cubit = MyCubit();
           var onErrorCallCount = 0;
 
-          when(() => storage.read('MyCubit')).thenReturn({'value': '42'});
+          when(() => storage.read('MyCubit')).thenAnswer(
+            (_) async => {'value': '42'},
+          );
 
-          cubit.hydrate(
+          await cubit.hydrate(
             storage: storage,
             onError: (_, __) {
               onErrorCallCount++;
@@ -56,10 +63,12 @@ void main() {
         });
 
         group('when error behavior is HydrationErrorBehavior.overwrite', () {
-          test('storage.write is always called', () {
+          test('storage.write is always called', () async {
             final cubit = MyCubit();
-            when(() => storage.read('MyCubit')).thenReturn({'value': '42'});
-            cubit.hydrate(
+            when(() => storage.read('MyCubit')).thenAnswer(
+              (_) async => {'value': '42'},
+            );
+            await cubit.hydrate(
               storage: storage,
               onError: (_, __) => HydrationErrorBehavior.overwrite,
             );
@@ -67,11 +76,13 @@ void main() {
             verify(() => storage.write('MyCubit', {'value': 0})).called(1);
           });
 
-          test('states emitted in onError are persisted', () {
+          test('states emitted in onError are persisted', () async {
             final cubit = MyCubit();
-            when(() => storage.read('MyCubit')).thenReturn({'value': '42'});
+            when(() => storage.read('MyCubit')).thenAnswer(
+              (_) async => {'value': '42'},
+            );
 
-            cubit.hydrate(
+            await cubit.hydrate(
               storage: storage,
               onError: (_, __) {
                 cubit.emit(-1);
@@ -84,10 +95,12 @@ void main() {
         });
 
         group('when error behavior is HydrationErrorBehavior.retain', () {
-          test('storage.write is never called', () {
+          test('storage.write is never called', () async {
             final cubit = MyCubit();
-            when(() => storage.read('MyCubit')).thenReturn({'value': '42'});
-            cubit.hydrate(
+            when(() => storage.read('MyCubit')).thenAnswer(
+              (_) async => {'value': '42'},
+            );
+            await cubit.hydrate(
               storage: storage,
               onError: (_, __) => HydrationErrorBehavior.retain,
             );
@@ -95,11 +108,13 @@ void main() {
             verifyNever(() => storage.write(any(), any<dynamic>()));
           });
 
-          test('states emitted in onError are not persisted', () {
+          test('states emitted in onError are not persisted', () async {
             final cubit = MyCubit();
-            when(() => storage.read('MyCubit')).thenReturn({'value': '42'});
+            when(() => storage.read('MyCubit')).thenAnswer(
+              (_) async => {'value': '42'},
+            );
 
-            cubit.hydrate(
+            await cubit.hydrate(
               storage: storage,
               onError: (_, __) {
                 cubit.emit(-1);
@@ -111,32 +126,39 @@ void main() {
             verifyNever(() => storage.write(any(), any<dynamic>()));
           });
 
-          test('state changes are not persisted until hydration succeeds', () {
-            when(() => storage.read('MyCubit')).thenReturn({'value': '42'});
+          test('state changes are not persisted until hydration succeeds',
+              () async {
             var cubit = MyCubit();
+            when(() => storage.read('MyCubit')).thenAnswer(
+              (_) async => {'value': '42'},
+            );
 
-            cubit
-              ..hydrate(
-                storage: storage,
-                onError: (_, __) {
-                  cubit.emit(-1);
-                  return HydrationErrorBehavior.retain;
-                },
-              )
-              ..emit(10);
+            await cubit.hydrate(
+              storage: storage,
+              onError: (_, __) {
+                cubit.emit(-1);
+                return HydrationErrorBehavior.retain;
+              },
+            );
+
+            cubit.emit(10);
 
             expect(cubit.state, 10);
             verifyNever(() => storage.write(any(), any<dynamic>()));
 
-            when(() => storage.read('MyCubit')).thenReturn({'value': 42});
-            cubit = MyCubit()
-              ..hydrate(
-                storage: storage,
-                onError: (_, __) => HydrationErrorBehavior.retain,
-              );
+            when(() => storage.read('MyCubit')).thenAnswer(
+              (_) async => {'value': 42},
+            );
+            cubit = MyCubit();
+            await cubit.hydrate(
+              storage: storage,
+              onError: (_, __) => HydrationErrorBehavior.retain,
+            );
 
             expect(cubit.state, 42);
-            verify(() => storage.write('MyCubit', {'value': 42})).called(1);
+            verify(
+              () => storage.write('MyCubit', {'value': 42}),
+            ).called(1);
           });
         });
       });
