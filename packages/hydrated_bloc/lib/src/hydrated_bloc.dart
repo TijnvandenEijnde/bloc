@@ -176,13 +176,15 @@ mixin HydratedMixin<State> on BlocBase<State> {
   ///  ...
   /// }
   /// ```
-  void hydrate({
+  Future<void> hydrate({
     Storage? storage,
     OnHydrationError onError = defaultOnHydrationError,
-  }) {
+  }) async {
     __storage = storage ??= HydratedBloc.storage;
     try {
-      final stateJson = __storage.read(storageToken) as Map<dynamic, dynamic>?;
+      final stateJson = await __storage.read(
+        storageToken,
+      ) as Map<dynamic, dynamic>?;
       _state = stateJson != null ? _fromJson(stateJson) : super.state;
       _errorBehavior = null;
     } catch (error, stackTrace) {
