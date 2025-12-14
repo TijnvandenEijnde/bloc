@@ -12,7 +12,7 @@ import 'package:synchronized/synchronized.dart';
 /// Interface which is used to persist and retrieve state changes.
 abstract class Storage {
   /// Returns value for key
-  dynamic read(String key);
+  Future<dynamic> read(String key);
 
   /// Persists key value pair
   Future<void> write(String key, dynamic value);
@@ -129,7 +129,7 @@ class HydratedStorage implements Storage {
   final Box<dynamic> _box;
 
   @override
-  dynamic read(String key) => _box.isOpen ? _box.get(key) : null;
+  Future<dynamic> read(String key) async => _box.isOpen ? _box.get(key) : null;
 
   @override
   Future<void> write(String key, dynamic value) async {
