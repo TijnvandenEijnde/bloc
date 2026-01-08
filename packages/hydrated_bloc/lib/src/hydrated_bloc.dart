@@ -185,7 +185,12 @@ mixin HydratedMixin<State> on BlocBase<State> {
       final stateJson = await __storage.read(
         storageToken,
       ) as Map<dynamic, dynamic>?;
-      _state = stateJson != null ? _fromJson(stateJson) : super.state;
+      final state = stateJson != null ? _fromJson(stateJson) : super.state;
+      if (state != null && state != super.state) {
+        emit(state);
+      } else {
+        _state = state ?? super.state;
+      }
       _errorBehavior = null;
     } catch (error, stackTrace) {
       this.onError(error, stackTrace);
@@ -201,7 +206,7 @@ mixin HydratedMixin<State> on BlocBase<State> {
     try {
       final stateJson = _toJson(state);
       if (stateJson != null) {
-        __storage
+        await __storage
             .write(storageToken, stateJson)
             .then((_) {}, onError: this.onError);
       }
